@@ -3,7 +3,7 @@ import logoIcon from "@/assets/HouseFada_Icon.png";
 
 const AboutSection = () => {
   return (
-    <section className="py-20 md:py-32 section-light">
+    <section className="py-20 md:py-32 section-light dot-pattern-light">
       <div className="max-w-7xl mx-auto px-6 lg:px-10">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
           <motion.div
@@ -16,8 +16,8 @@ const AboutSection = () => {
             <div className="aspect-square bg-surface-light border border-foreground-on-light/10 rounded-2xl flex items-center justify-center">
               <img src={logoIcon} alt="HouseFada" className="w-44 h-44 object-contain" />
             </div>
-            <div className="absolute -bottom-4 -right-4 bg-accent text-accent-foreground px-4 py-2 rounded-xl">
-              <div className="text-xs font-bold uppercase tracking-widest">Est. 2017</div>
+            <div className="absolute -bottom-4 -right-4 bg-accent text-accent-foreground px-4 py-2 rounded-md">
+              <div className="font-mono-ui text-[11px] font-bold uppercase">Est. 2017</div>
             </div>
           </motion.div>
 
@@ -28,8 +28,8 @@ const AboutSection = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex flex-col justify-center"
           >
-            <span className="text-sm font-semibold text-accent uppercase tracking-widest">Our Mission</span>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight mt-3 leading-tight font-display text-foreground-on-light">
+            <span className="font-mono-ui text-[11px] font-semibold text-accent uppercase">Our Mission</span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold mt-3 leading-[1.05] font-display text-foreground-on-light">
               The Future is <span className="text-accent">Effortless Living</span>
             </h2>
             <p className="mt-5 text-muted-on-light text-base leading-relaxed">

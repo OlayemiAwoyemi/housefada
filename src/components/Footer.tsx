@@ -16,7 +16,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">Services</div>
+            <div className="font-mono-ui text-[11px] font-semibold text-muted-foreground uppercase mb-4">Services</div>
             <div className="space-y-2.5">
               {[
                 { label: "Cleaning", href: "/cleaning" },
@@ -33,7 +33,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">More</div>
+            <div className="font-mono-ui text-[11px] font-semibold text-muted-foreground uppercase mb-4">More</div>
             <div className="space-y-2.5">
               {[
                 { label: "Tech Innovations", href: "/tech" },
@@ -49,7 +49,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">Contact</div>
+            <div className="font-mono-ui text-[11px] font-semibold text-muted-foreground uppercase mb-4">Contact</div>
             <div className="space-y-2.5 text-sm text-foreground/70">
               <a href="tel:+2348160169189" className="block hover:text-accent transition-colors">+234 816 016 9189</a>
               <a href="mailto:housefada@yahoo.com" className="block hover:text-accent transition-colors">housefada@yahoo.com</a>
@@ -59,10 +59,10 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-border pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-muted-foreground">
+          <div className="font-mono-ui text-[11px] uppercase text-muted-foreground">
             © {new Date().getFullYear()} HouseFada · RC 9363567 · Est. 2017
           </div>
-          <div className="text-xs text-muted-foreground">
+          <div className="font-mono-ui text-[11px] uppercase text-muted-foreground">
             Redemption City, Mowe, Ogun State, Nigeria
           </div>
         </div>

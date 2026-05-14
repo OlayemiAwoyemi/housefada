@@ -16,7 +16,7 @@ const services = [
 
 const HeroSection = () => {
   return (
-    <section className="min-h-screen flex items-center pt-16 subtle-grid">
+    <section className="min-h-screen flex items-center pt-16 dot-pattern">
       <div className="max-w-7xl mx-auto px-6 lg:px-10 w-full">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <motion.div
@@ -24,7 +24,14 @@ const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1] font-display">
+            <div className="inline-flex items-center gap-2 bg-surface/80 border border-border/60 px-3 py-1.5 rounded-full mb-6 backdrop-blur">
+              <Sparkles className="w-3.5 h-3.5 text-accent" />
+              <span className="font-mono-ui text-[11px] uppercase text-muted-foreground">
+                Premium living solutions for modern Nigeria
+              </span>
+            </div>
+
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.02] font-display">
               Premium living
               <br />
               solutions built for
@@ -39,7 +46,7 @@ const HeroSection = () => {
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 href="#services"
-                className="inline-flex items-center gap-2.5 bg-accent text-accent-foreground text-sm font-semibold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-accent/90 transition-all group"
+                className="inline-flex items-center gap-2.5 bg-accent text-accent-foreground font-mono-ui text-[12px] font-semibold uppercase px-6 py-3 rounded-md hover:bg-accent/90 transition-all group"
               >
                 Explore Services
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -48,7 +55,7 @@ const HeroSection = () => {
                 href="https://wa.me/2348160169189?text=Hello%20HouseFada%2C%20I%27d%20like%20to%20learn%20more%20about%20your%20services!"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 border border-border text-foreground text-sm font-semibold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-surface-hover transition-all group"
+                className="inline-flex items-center gap-2.5 border border-border text-foreground font-mono-ui text-[12px] font-semibold uppercase px-6 py-3 rounded-md hover:bg-surface-hover transition-all group"
               >
                 Talk to Our Team
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -73,10 +80,10 @@ const HeroSection = () => {
                   <Link
                     to={item.href}
                     onClick={() => window.scrollTo(0, 0)}
-                    className="bg-card border border-border p-5 rounded-xl flex flex-col items-center justify-center gap-2.5 hover:border-accent/40 hover:scale-105 transition-all duration-200 cursor-pointer block"
+                    className="bg-card border border-border p-5 rounded-md flex flex-col items-center justify-center gap-2.5 hover:border-accent/40 hover:scale-105 transition-all duration-200 cursor-pointer block"
                   >
                     <item.icon className="w-6 h-6 text-accent" />
-                    <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground text-center">
+                    <span className="font-mono-ui text-[10px] font-semibold uppercase text-muted-foreground text-center">
                       {item.label}
                     </span>
                   </Link>
@@ -88,10 +95,10 @@ const HeroSection = () => {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 1.2 }}
-              className="absolute -top-5 -right-5 bg-accent text-accent-foreground px-4 py-2.5 rounded-xl shadow-lg z-10"
+              className="absolute -top-5 -right-5 bg-accent text-accent-foreground px-4 py-2.5 rounded-md shadow-lg z-10"
             >
-              <div className="text-xs font-bold uppercase tracking-widest">Since 2017</div>
-              <div className="text-[11px] text-accent-foreground/70 mt-0.5">9 Services</div>
+              <div className="font-mono-ui text-[11px] font-bold uppercase">Since 2017</div>
+              <div className="font-mono-ui text-[10px] text-accent-foreground/70 mt-0.5">9 Services</div>
             </motion.div>
           </motion.div>
         </div>
