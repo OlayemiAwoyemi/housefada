@@ -126,11 +126,27 @@
   }
 
   .font-display {
-    font-family: 'Merriweather', serif;
+    font-family: 'Inter Tight', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-ui {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    letter-spacing: 0.02em;
   }
 
   .text-glow {
     text-shadow: 0 0 40px hsl(var(--accent) / 0.3);
+  }
+
+  .dot-pattern {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .dot-pattern-light {
+    background-image: radial-gradient(hsl(var(--foreground-on-light) / 0.12) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   .service-card {
