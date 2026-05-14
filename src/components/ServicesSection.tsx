@@ -70,7 +70,7 @@ const ServicesSection = () => {
           transition={{ duration: 0.8 }}
           className="mb-5"
         >
-          <span className="text-sm font-semibold text-accent uppercase tracking-widest">Our Services</span>
+          <span className="font-mono-ui text-[11px] font-semibold text-accent uppercase">Our Services</span>
         </motion.div>
 
         <motion.div
@@ -80,10 +80,10 @@ const ServicesSection = () => {
           transition={{ duration: 0.8, delay: 0.1 }}
           className="mb-12 md:mb-16 max-w-2xl"
         >
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight font-display">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold leading-[1.05] font-display">
             One Brand. Every <span className="text-accent">Solution.</span>
           </h2>
-          <p className="mt-3 text-muted-foreground text-base leading-relaxed">
+          <p className="mt-4 text-muted-foreground text-base leading-relaxed">
             Since 2017, HouseFada has empowered modern living by delivering premium services across nine verticals. We handle the complexities of everyday life so you can focus on what truly matters — your family, your career, and your ambitions.
           </p>
         </motion.div>
@@ -100,16 +100,16 @@ const ServicesSection = () => {
               <Link
                 to={service.href}
                 onClick={() => window.scrollTo(0, 0)}
-                className="block bg-background border border-border p-7 md:p-8 rounded-xl group hover:bg-surface hover:border-accent/30 hover:scale-[1.02] transition-all duration-200 h-full"
+                className="block bg-background border border-border p-7 md:p-8 rounded-md group hover:bg-surface hover:border-accent/30 hover:scale-[1.02] transition-all duration-200 h-full"
               >
                 <service.icon className="w-8 h-8 text-accent mb-5" />
-                <h3 className="text-lg font-bold tracking-tight mb-2 group-hover:text-accent transition-colors">
+                <h3 className="text-xl font-bold tracking-tight mb-2 group-hover:text-accent transition-colors font-display">
                   {service.name}
                 </h3>
                 <p className="text-muted-foreground text-sm leading-relaxed mb-5">
                   {service.description}
                 </p>
-                <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent group-hover:gap-3 transition-all">
+                <span className="inline-flex items-center gap-2 font-mono-ui text-[11px] font-semibold uppercase text-accent group-hover:gap-3 transition-all">
                   Read more <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </Link>
