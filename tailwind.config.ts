@@ -14,8 +14,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Source Sans 3", "sans-serif"],
-        display: ["Merriweather", "serif"],
+        sans: ["Inter", "sans-serif"],
+        display: ["Inter Tight", "Inter", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
