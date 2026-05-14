@@ -80,10 +80,10 @@ const HeroSection = () => {
                   <Link
                     to={item.href}
                     onClick={() => window.scrollTo(0, 0)}
-                    className="bg-card border border-border p-5 rounded-xl flex flex-col items-center justify-center gap-2.5 hover:border-accent/40 hover:scale-105 transition-all duration-200 cursor-pointer block"
+                    className="bg-card border border-border p-5 rounded-md flex flex-col items-center justify-center gap-2.5 hover:border-accent/40 hover:scale-105 transition-all duration-200 cursor-pointer block"
                   >
                     <item.icon className="w-6 h-6 text-accent" />
-                    <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground text-center">
+                    <span className="font-mono-ui text-[10px] font-semibold uppercase text-muted-foreground text-center">
                       {item.label}
                     </span>
                   </Link>
@@ -95,10 +95,10 @@ const HeroSection = () => {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 1.2 }}
-              className="absolute -top-5 -right-5 bg-accent text-accent-foreground px-4 py-2.5 rounded-xl shadow-lg z-10"
+              className="absolute -top-5 -right-5 bg-accent text-accent-foreground px-4 py-2.5 rounded-md shadow-lg z-10"
             >
-              <div className="text-xs font-bold uppercase tracking-widest">Since 2017</div>
-              <div className="text-[11px] text-accent-foreground/70 mt-0.5">9 Services</div>
+              <div className="font-mono-ui text-[11px] font-bold uppercase">Since 2017</div>
+              <div className="font-mono-ui text-[10px] text-accent-foreground/70 mt-0.5">9 Services</div>
             </motion.div>
           </motion.div>
         </div>
