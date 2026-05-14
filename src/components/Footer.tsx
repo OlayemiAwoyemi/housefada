@@ -59,10 +59,10 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-border pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-muted-foreground">
+          <div className="font-mono-ui text-[11px] uppercase text-muted-foreground">
             © {new Date().getFullYear()} HouseFada · RC 9363567 · Est. 2017
           </div>
-          <div className="text-xs text-muted-foreground">
+          <div className="font-mono-ui text-[11px] uppercase text-muted-foreground">
             Redemption City, Mowe, Ogun State, Nigeria
           </div>
         </div>
