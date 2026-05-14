@@ -16,7 +16,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">Services</div>
+            <div className="font-mono-ui text-[11px] font-semibold text-muted-foreground uppercase mb-4">Services</div>
             <div className="space-y-2.5">
               {[
                 { label: "Cleaning", href: "/cleaning" },
