@@ -16,7 +16,7 @@ export interface ReceiptData {
   client_name: string;
   client_email: string;
   client_whatsapp: string;
-  service_type: string; // primary / legacy
+  service_type: string;
   status: string;
   notes?: string | null;
   created_at: string;
@@ -24,6 +24,16 @@ export interface ReceiptData {
   items: ReceiptItem[];
   total_amount: number;
 }
+
+// Brand tokens
+const BRAND = {
+  ink: [17, 17, 17] as [number, number, number],
+  sub: [110, 116, 130] as [number, number, number],
+  line: [225, 228, 234] as [number, number, number],
+  panel: [248, 250, 252] as [number, number, number],
+  red: [255, 26, 71] as [number, number, number], // hsl(350 100% 55%)
+  black: [15, 15, 15] as [number, number, number],
+};
 
 const loadImage = (src: string): Promise<{ dataUrl: string; w: number; h: number }> =>
   new Promise((resolve, reject) => {
@@ -45,63 +55,91 @@ const loadImage = (src: string): Promise<{ dataUrl: string; w: number; h: number
 export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
   const margin = 15;
+  const contentW = pageW - margin * 2;
 
-  // ==== Header band ====
-  const headerH = 40;
-  doc.setFillColor(15, 15, 15);
+  const setFill = (rgb: [number, number, number]) => doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+  const setDraw = (rgb: [number, number, number]) => doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
+  const setText = (rgb: [number, number, number]) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+
+  // ============ HEADER BAND ============
+  const headerH = 38;
+  setFill(BRAND.black);
   doc.rect(0, 0, pageW, headerH, "F");
+  // Red accent stripe
+  setFill(BRAND.red);
+  doc.rect(0, headerH, pageW, 1.4, "F");
 
-  // Logo only (wordmark is baked into the asset)
+  // Logo (left)
   try {
     const logo = await loadImage(logoUrl);
     const logoH = 18;
     const logoW = (logo.w / logo.h) * logoH;
     doc.addImage(logo.dataUrl, "PNG", margin, (headerH - logoH) / 2, logoW, logoH);
   } catch {
-    // Fallback to text logo
-    doc.setTextColor(255, 255, 255);
+    setText([255, 255, 255]);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(20);
     doc.text("HouseFada", margin, 22);
   }
 
-  // Document title (right side of header)
-  doc.setTextColor(231, 0, 70);
+  // Title + invoice # (right)
+  setText(BRAND.red);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  doc.text(data.type, pageW - margin, 20, { align: "right" });
-  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(24);
+  doc.text(data.type, pageW - margin, 19, { align: "right" });
+  setText([230, 230, 230]);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
-  doc.text(`#${data.invoice_number}`, pageW - margin, 28, { align: "right" });
+  doc.text(`# ${data.invoice_number}`, pageW - margin, 27, { align: "right" });
 
-  // ==== Meta block ====
-  doc.setTextColor(20, 20, 20);
-  let y = 52;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("Billed To", margin, y);
-  doc.text(data.type === "RECEIPT" ? "Payment Details" : "Invoice Details", pageW / 2, y);
+  // ============ META BLOCK ============
+  let y = headerH + 12;
+  const colLW = contentW * 0.55;
+  const colRX = margin + colLW + 6;
 
-  y += 6;
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text(toTitleCase(data.client_name), margin, y);
-  doc.text(`Date: ${new Date(data.created_at).toLocaleDateString("en-NG")}`, pageW / 2, y);
-  y += 5;
-  doc.text(data.client_email.toLowerCase(), margin, y);
-  doc.text(`Service: ${data.service_type}`, pageW / 2, y);
-  y += 5;
-  doc.text(`WhatsApp: ${data.client_whatsapp}`, margin, y);
-  doc.text(`Status: ${data.status.replace("_", " ").toUpperCase()}`, pageW / 2, y);
+  const label = (t: string, x: number, yy: number) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    setText(BRAND.sub);
+    doc.text(t.toUpperCase(), x, yy);
+  };
+  const value = (t: string, x: number, yy: number, opts?: { bold?: boolean; size?: number }) => {
+    doc.setFont("helvetica", opts?.bold ? "bold" : "normal");
+    doc.setFontSize(opts?.size ?? 10);
+    setText(BRAND.ink);
+    doc.text(t, x, yy);
+  };
+
+  // Left column – Billed To
+  label("Billed To", margin, y);
+  value(toTitleCase(data.client_name), margin, y + 5, { bold: true, size: 11 });
+  value(data.client_email.toLowerCase(), margin, y + 10);
+  value(`WhatsApp: ${data.client_whatsapp}`, margin, y + 15);
+
+  // Right column – Details
+  label(data.type === "RECEIPT" ? "Payment Details" : "Invoice Details", colRX, y);
+  const issued = new Date(data.created_at).toLocaleDateString("en-NG", {
+    day: "2-digit", month: "short", year: "numeric",
+  });
+  value(`Issued: ${issued}`, colRX, y + 5);
+  value(`Status: ${data.status.replace("_", " ").toUpperCase()}`, colRX, y + 10);
   if (data.type === "RECEIPT" && data.paid_at) {
-    y += 5;
-    doc.text(`Paid: ${new Date(data.paid_at).toLocaleString("en-NG")}`, pageW / 2, y);
+    const paid = new Date(data.paid_at).toLocaleString("en-NG", {
+      day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+    value(`Paid: ${paid}`, colRX, y + 15);
   }
 
-  // ==== Items grouped by service ====
-  // Group items by service_type, preserving insertion order
+  y += 22;
+  // Divider
+  setDraw(BRAND.line);
+  doc.setLineWidth(0.2);
+  doc.line(margin, y, pageW - margin, y);
+  y += 6;
+
+  // ============ ITEMS TABLE ============
   const groups = new Map<string, ReceiptItem[]>();
   for (const it of data.items) {
     const key = it.service_type || data.service_type || "Other";
@@ -109,11 +147,10 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
     groups.get(key)!.push(it);
   }
 
-  // Build a single table with section header rows so columns stay perfectly aligned.
-  const body: Array<Array<{ content: string; colSpan?: number; styles?: object }>> = [];
+  type Cell = { content: string; colSpan?: number; styles?: Record<string, unknown> };
+  const body: Cell[][] = [];
   let counter = 1;
   for (const [svc, list] of groups) {
-    // Service header row spans all 5 cols
     body.push([
       {
         content: svc.toUpperCase(),
@@ -122,8 +159,9 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
           fillColor: [243, 244, 246],
           textColor: [55, 65, 81],
           fontStyle: "bold",
-          fontSize: 9,
+          fontSize: 8.5,
           halign: "left",
+          cellPadding: { top: 2.5, right: 3, bottom: 2.5, left: 3 },
         },
       },
     ]);
@@ -139,162 +177,190 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   }
 
   autoTable(doc, {
-    startY: y + 10,
+    startY: y,
     margin: { left: margin, right: margin },
-    head: [["#", "Item / Service", "Qty", "Unit Price", "Subtotal"]],
+    head: [["#", "Item / Service", "Qty", "Unit Price", "Amount"]],
     body: body as unknown as (string | number)[][],
+    theme: "grid",
     headStyles: {
-      fillColor: [15, 15, 15],
+      fillColor: BRAND.black,
       textColor: 255,
       fontStyle: "bold",
-      fontSize: 10,
+      fontSize: 9.5,
       halign: "left",
+      cellPadding: 3,
     },
     styles: {
-      fontSize: 10,
+      fontSize: 9.5,
       cellPadding: 3,
       font: "helvetica",
       overflow: "linebreak",
+      lineColor: BRAND.line,
+      lineWidth: 0.15,
+      textColor: BRAND.ink,
     },
+    alternateRowStyles: { fillColor: [252, 252, 253] },
     columnStyles: {
-      0: { cellWidth: 10, halign: "left" },
+      0: { cellWidth: 10, halign: "center" },
       1: { cellWidth: "auto", halign: "left" },
-      2: { cellWidth: 16, halign: "left" },
-      3: { cellWidth: 32, halign: "left" },
-      4: { cellWidth: 32, halign: "left" },
+      2: { cellWidth: 14, halign: "center" },
+      3: { cellWidth: 32, halign: "right" },
+      4: { cellWidth: 34, halign: "right" },
     },
-    tableWidth: pageW - margin * 2,
+    tableWidth: contentW,
   });
 
-  // ==== Total ====
-  // @ts-expect-error lastAutoTable is added by autotable
-  let finalY: number = doc.lastAutoTable.finalY + 8;
+  // ============ TOTAL ============
+  // @ts-expect-error lastAutoTable added by autotable
+  let finalY: number = doc.lastAutoTable.finalY;
+
+  // Total panel (aligned to table right edge)
+  const totalBoxW = 66;
+  const totalBoxX = pageW - margin - totalBoxW;
+  const totalBoxH = 12;
+  finalY += 4;
+  setFill(BRAND.black);
+  doc.rect(totalBoxX, finalY, totalBoxW, totalBoxH, "F");
   doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  setText([220, 220, 220]);
+  doc.text("TOTAL", totalBoxX + 4, finalY + 7.5);
+  setText([255, 255, 255]);
   doc.setFontSize(12);
-  doc.setTextColor(20, 20, 20);
-  doc.text("TOTAL", pageW - margin - 50, finalY);
-  doc.setTextColor(231, 0, 70);
-  doc.text(formatNaira(data.total_amount), pageW - margin, finalY, { align: "right" });
+  doc.text(formatNaira(data.total_amount), totalBoxX + totalBoxW - 4, finalY + 7.8, { align: "right" });
+  finalY += totalBoxH + 8;
 
-  // ==== Notes ====
-  doc.setTextColor(20, 20, 20);
+  // ============ NOTES ============
+  const ensureSpace = (needed: number) => {
+    if (finalY + needed > pageH - 28) {
+      doc.addPage();
+      finalY = 20;
+    }
+  };
+
   if (data.notes) {
-    finalY += 12;
+    const wrapped = doc.splitTextToSize(toSentenceCase(data.notes), contentW - 8);
+    const notesH = 8 + wrapped.length * 4.5;
+    ensureSpace(notesH + 4);
+    setFill(BRAND.panel);
+    setDraw(BRAND.line);
+    doc.roundedRect(margin, finalY, contentW, notesH, 2, 2, "FD");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.text("Notes", margin, finalY);
+    doc.setFontSize(9);
+    setText(BRAND.sub);
+    doc.text("NOTES", margin + 4, finalY + 5.5);
     doc.setFont("helvetica", "normal");
-    const wrapped = doc.splitTextToSize(toSentenceCase(data.notes), pageW - margin * 2);
-    doc.text(wrapped, margin, finalY + 5);
-    finalY += 5 + wrapped.length * 4;
+    doc.setFontSize(9.5);
+    setText(BRAND.ink);
+    doc.text(wrapped, margin + 4, finalY + 10.5);
+    finalY += notesH + 6;
   }
 
-  // ==== Payment Instructions (only on invoices, but useful on receipt too as record) ====
+  // ============ PAYMENT INSTRUCTIONS (invoice only) ============
   if (data.type === "INVOICE") {
-    finalY += 10;
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(226, 232, 240);
-    const boxH = 26;
-    doc.roundedRect(margin, finalY, pageW - margin * 2, boxH, 2, 2, "FD");
+    const lineCount = BANK_ACCOUNTS.length;
+    const boxH = 16 + lineCount * 5;
+    ensureSpace(boxH + 4);
+    setFill(BRAND.panel);
+    setDraw(BRAND.line);
+    doc.roundedRect(margin, finalY, contentW, boxH, 2, 2, "FD");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(15, 23, 42);
-    doc.text("Payment Instructions", margin + 4, finalY + 6);
+    doc.setFontSize(9);
+    setText(BRAND.sub);
+    doc.text("PAYMENT INSTRUCTIONS", margin + 4, finalY + 5.5);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(51, 65, 85);
-    doc.text("Please transfer to either of the following accounts and quote the invoice number:", margin + 4, finalY + 11);
+    setText(BRAND.ink);
+    doc.text(
+      `Transfer to any account below and quote invoice ${data.invoice_number}.`,
+      margin + 4,
+      finalY + 10.5
+    );
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
-    doc.setTextColor(15, 23, 42);
     BANK_ACCOUNTS.forEach((acc, i) => {
-      doc.text(`${acc.bank} — ${acc.number} — ${acc.name}`, margin + 4, finalY + 17 + i * 5);
+      doc.text(`• ${acc.bank}  —  ${acc.number}  —  ${acc.name}`, margin + 4, finalY + 16 + i * 5);
     });
-    finalY += boxH;
+    finalY += boxH + 8;
   }
 
-  // ==== Services list (checkbox style) ====
-  finalY += 10;
-  const ph = doc.internal.pageSize.getHeight();
-  if (finalY > ph - 60) {
-    doc.addPage();
-    finalY = 20;
-  }
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(15, 23, 42);
-  doc.text("HouseFada Service Catalogue", margin, finalY);
-  finalY += 5;
-
+  // ============ SERVICE CATALOGUE ============
   const allServices = SERVICE_TYPES.filter((s) => s !== "Other");
+  const rowH = 6.5;
+  const half = Math.ceil(allServices.length / 2);
+  const catH = 10 + half * rowH;
+  ensureSpace(catH + 4);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  setText(BRAND.sub);
+  doc.text("HOUSEFADA SERVICE CATALOGUE", margin, finalY);
+  finalY += 6;
+
   const activeServices = new Set<string>();
   data.items.forEach((it) => it.service_type && activeServices.add(it.service_type));
   if (activeServices.size === 0 && data.service_type) {
     data.service_type.split(",").forEach((s) => activeServices.add(s.trim()));
   }
 
-  const colWidth = (pageW - margin * 2) / 2;
-  const rowH = 7;
-  const boxSize = 3.6;
-  const half = Math.ceil(allServices.length / 2);
+  const colWidth = contentW / 2;
+  const boxSize = 3.4;
 
   allServices.forEach((s, i) => {
     const col = i < half ? 0 : 1;
     const row = i < half ? i : i - half;
     const x = margin + col * colWidth;
-    const yy = finalY + 4 + row * rowH;
+    const yy = finalY + row * rowH;
     const isCurrent = activeServices.has(s);
 
-    // Square box
     if (isCurrent) {
-      doc.setFillColor(231, 0, 70); // accent fill
-      doc.setDrawColor(231, 0, 70);
-      doc.roundedRect(x, yy - boxSize + 0.4, boxSize, boxSize, 0.6, 0.6, "FD");
-      // Inner check tick
+      setFill(BRAND.red);
+      setDraw(BRAND.red);
+      doc.roundedRect(x, yy - boxSize + 0.4, boxSize, boxSize, 0.5, 0.5, "FD");
       doc.setDrawColor(255, 255, 255);
       doc.setLineWidth(0.5);
       doc.line(x + 0.7, yy - 1.2, x + 1.5, yy - 0.4);
       doc.line(x + 1.5, yy - 0.4, x + 3.0, yy - 2.6);
       doc.setLineWidth(0.2);
-      // Active label
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(231, 0, 70);
+      setText(BRAND.red);
     } else {
-      doc.setDrawColor(180, 188, 200);
+      setDraw([180, 188, 200]);
       doc.setFillColor(255, 255, 255);
-      doc.roundedRect(x, yy - boxSize + 0.4, boxSize, boxSize, 0.6, 0.6, "FD");
+      doc.roundedRect(x, yy - boxSize + 0.4, boxSize, boxSize, 0.5, 0.5, "FD");
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(100, 116, 139);
+      setText(BRAND.sub);
     }
     doc.setFontSize(9);
     doc.text(s, x + boxSize + 2.2, yy);
   });
-  finalY += 4 + half * rowH;
 
-  // ==== Footer ====
-  const footerY = ph - 22;
-  doc.setDrawColor(220);
+  // ============ FOOTER ============
+  const footerY = pageH - 20;
+  setDraw(BRAND.line);
+  doc.setLineWidth(0.2);
   doc.line(margin, footerY, pageW - margin, footerY);
-  doc.setFontSize(9);
-  doc.setTextColor(110);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.5);
+  setText(BRAND.sub);
   doc.text(
     data.type === "RECEIPT"
       ? "Thank you for your payment. We appreciate your business."
-      : "Please make payment by the agreed date. Quote the invoice number on transfer.",
+      : "Please make payment by the agreed date and quote the invoice number on transfer.",
     pageW / 2,
-    ph - 15,
+    footerY + 5,
     { align: "center" }
   );
   doc.text(
     `${COMPANY.name}  •  ${COMPANY.email}  •  ${COMPANY.phone}`,
     pageW / 2,
-    ph - 10,
+    footerY + 10,
     { align: "center" }
   );
-  // Brand red (matches website accent: hsl(350 100% 55%) ≈ rgb(255, 26, 71))
-  doc.setTextColor(255, 26, 71);
+  setText(BRAND.red);
   doc.setFont("helvetica", "bold");
-  doc.textWithLink("www.housefada.com", pageW / 2, ph - 5, {
+  doc.textWithLink("www.housefada.com", pageW / 2, footerY + 15, {
     align: "center",
     url: "https://www.housefada.com",
   });
