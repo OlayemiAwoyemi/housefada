@@ -80,6 +80,6 @@ export const COMPANY = {
 };
 
 export const BANK_ACCOUNTS = [
-  { bank: "Zenith Bank", number: "1016142555", name: "HOUSEFADA RESOURCES" },
-  { bank: "Premium Trust Bank", number: "0040134291", name: "HOUSEFADA RESOURCES" },
+  { bank: "Premium Trust Bank", number: "0040255673", name: "HouseFada Resources Ltd" },
+  { bank: "Zenith Bank", number: "1312212084", name: "HouseFada Resources Ltd" },
 ];

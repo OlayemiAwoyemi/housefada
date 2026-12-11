@@ -64,7 +64,7 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   const setText = (rgb: [number, number, number]) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
 
   // ============ HEADER BAND ============
-  const headerH = 38;
+  const headerH = 42;
   setFill(BRAND.black);
   doc.rect(0, 0, pageW, headerH, "F");
   // Red accent stripe
@@ -74,7 +74,7 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   // Logo (left)
   try {
     const logo = await loadImage(logoUrl);
-    const logoH = 18;
+    const logoH = 20;
     const logoW = (logo.w / logo.h) * logoH;
     doc.addImage(logo.dataUrl, "PNG", margin, (headerH - logoH) / 2, logoW, logoH);
   } catch {
@@ -87,7 +87,7 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   // Title + invoice # (right)
   setText(BRAND.red);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(24);
+    doc.setFontSize(22);
   doc.text(data.type, pageW - margin, 19, { align: "right" });
   setText([230, 230, 230]);
   doc.setFont("helvetica", "normal");
@@ -217,17 +217,17 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   // Total panel (aligned to table right edge)
   const totalBoxW = 66;
   const totalBoxX = pageW - margin - totalBoxW;
-  const totalBoxH = 12;
+  const totalBoxH = 14;
   finalY += 4;
   setFill(BRAND.black);
-  doc.rect(totalBoxX, finalY, totalBoxW, totalBoxH, "F");
+  doc.roundedRect(totalBoxX, finalY, totalBoxW, totalBoxH, 1.5, 1.5, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   setText([220, 220, 220]);
-  doc.text("TOTAL", totalBoxX + 4, finalY + 7.5);
+  doc.text("TOTAL", totalBoxX + 4, finalY + 8.5);
   setText([255, 255, 255]);
   doc.setFontSize(12);
-  doc.text(formatNaira(data.total_amount), totalBoxX + totalBoxW - 4, finalY + 7.8, { align: "right" });
+  doc.text(formatNaira(data.total_amount), totalBoxX + totalBoxW - 4, finalY + 8.8, { align: "right" });
   finalY += totalBoxH + 8;
 
   // ============ NOTES ============
@@ -259,7 +259,7 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
   // ============ PAYMENT INSTRUCTIONS (invoice only) ============
   if (data.type === "INVOICE") {
     const lineCount = BANK_ACCOUNTS.length;
-    const boxH = 16 + lineCount * 5;
+    const boxH = 17 + lineCount * 8;
     ensureSpace(boxH + 4);
     setFill(BRAND.panel);
     setDraw(BRAND.line);
@@ -279,7 +279,15 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     BANK_ACCOUNTS.forEach((acc, i) => {
-      doc.text(`• ${acc.bank}  —  ${acc.number}  —  ${acc.name}`, margin + 4, finalY + 16 + i * 5);
+      const rowY = finalY + 16 + i * 8;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      setText(BRAND.ink);
+      doc.text(acc.bank, margin + 4, rowY);
+      doc.setFont("helvetica", "normal");
+      doc.text(acc.name, margin + 48, rowY);
+      doc.setFont("helvetica", "bold");
+      doc.text(acc.number, pageW - margin - 4, rowY, { align: "right" });
     });
     finalY += boxH + 8;
   }
@@ -316,7 +324,7 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
     if (isCurrent) {
       setFill(BRAND.red);
       setDraw(BRAND.red);
-      doc.roundedRect(x, yy - boxSize + 0.4, boxSize, boxSize, 0.5, 0.5, "FD");
+      doc.rect(x, yy - boxSize + 0.4, boxSize, boxSize, "FD");
       doc.setDrawColor(255, 255, 255);
       doc.setLineWidth(0.5);
       doc.line(x + 0.7, yy - 1.2, x + 1.5, yy - 0.4);
@@ -327,7 +335,7 @@ export const generateReceiptPdf = async (data: ReceiptData): Promise<Blob> => {
     } else {
       setDraw([180, 188, 200]);
       doc.setFillColor(255, 255, 255);
-      doc.roundedRect(x, yy - boxSize + 0.4, boxSize, boxSize, 0.5, 0.5, "FD");
+      doc.rect(x, yy - boxSize + 0.4, boxSize, boxSize, "FD");
       doc.setFont("helvetica", "normal");
       setText(BRAND.sub);
     }

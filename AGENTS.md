@@ -1,0 +1,1 @@
+- Keep HouseFada styling in semantic theme tokens and shared page layouts, and derive all payment instructions from `BANK_ACCOUNTS`; this prevents visual and account-detail drift across routes, PDFs, and share drafts.

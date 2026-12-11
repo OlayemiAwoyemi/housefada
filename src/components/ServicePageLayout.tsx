@@ -57,14 +57,14 @@ const ServicePageLayout = ({
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center"
+            className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
           >
             <div>
-              <span className="text-sm font-semibold text-accent uppercase tracking-widest">{tag}</span>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mt-3 leading-[1.1] font-display">
+              <span className="font-mono-ui text-[11px] font-semibold uppercase text-accent">{tag}</span>
+              <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">
                 {title} <span className="text-accent">{accent}</span>
               </h1>
-              <p className="mt-5 text-muted-foreground text-base max-w-md leading-relaxed">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
                 {description}
               </p>
               <div className="mt-8">
@@ -72,7 +72,7 @@ const ServicePageLayout = ({
                   href={`https://wa.me/2348160169189?text=${encodeURIComponent(whatsappMessage)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 bg-accent text-accent-foreground text-sm font-semibold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-accent/90 transition-all group"
+                  className="group inline-flex min-h-12 items-center gap-2.5 rounded-md bg-accent px-6 py-3 font-mono-ui text-[11px] font-semibold uppercase text-accent-foreground transition-all hover:bg-accent/90"
                 >
                   Get Started
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -80,9 +80,12 @@ const ServicePageLayout = ({
               </div>
             </div>
 
-            <div className="hidden lg:flex items-center justify-center">
-              <div className="w-56 h-56 bg-card border border-border rounded-2xl flex items-center justify-center">
-                <Icon className="w-20 h-20 text-accent/30" />
+            <div className="relative aspect-[4/3] overflow-hidden rounded-md border border-border">
+              <img src={overviewImage} alt={`${tag} services`} className="h-full w-full object-cover" width={1000} height={750} fetchPriority="high" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-md border border-border/70 bg-background/85 px-4 py-3 backdrop-blur-sm">
+                <Icon className="h-5 w-5 text-accent" />
+                <span className="font-mono-ui text-[10px] font-semibold uppercase text-foreground">{tag}</span>
               </div>
             </div>
           </motion.div>
@@ -97,23 +100,13 @@ const ServicePageLayout = ({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center"
+            className="max-w-3xl"
           >
             <div>
-              <span className="text-sm font-semibold text-accent uppercase tracking-widest">Overview</span>
-              <p className="mt-5 text-foreground-on-light/80 text-base leading-relaxed line-clamp-[8]">
+              <span className="font-mono-ui text-[11px] font-semibold uppercase text-accent">Overview</span>
+              <p className="mt-5 text-base leading-relaxed text-foreground-on-light/80">
                 {longDescription}
               </p>
-            </div>
-            <div className="rounded-2xl overflow-hidden">
-              <img
-                src={overviewImage}
-                alt={`${tag} overview`}
-                className="w-full h-[320px] object-cover rounded-2xl"
-                loading="lazy"
-                width={800}
-                height={600}
-              />
             </div>
           </motion.div>
         </div>
@@ -129,8 +122,8 @@ const ServicePageLayout = ({
             transition={{ duration: 0.8 }}
             className="mb-12"
           >
-            <span className="text-sm font-semibold text-accent uppercase tracking-widest">What We Offer</span>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight mt-3 font-display">
+            <span className="font-mono-ui text-[11px] font-semibold uppercase text-accent">What We Offer</span>
+            <h2 className="mt-3 font-display text-2xl font-bold md:text-3xl">
               Our <span className="text-accent">Capabilities</span>
             </h2>
           </motion.div>
@@ -143,10 +136,10 @@ const ServicePageLayout = ({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.08 }}
-                className="bg-background border border-border p-7 md:p-8 rounded-xl"
+                className="rounded-md border border-border bg-background p-6 md:p-7"
               >
                 <div className="text-xs font-bold text-accent mb-3 tracking-wider">0{index + 1}</div>
-                <h3 className="text-base font-bold tracking-tight mb-2">{feature.title}</h3>
+                <h3 className="mb-2 font-display text-base font-bold">{feature.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{feature.description}</p>
               </motion.div>
             ))}
@@ -163,7 +156,7 @@ const ServicePageLayout = ({
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
           >
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-5 font-display text-foreground-on-light">
+            <h2 className="mb-5 font-display text-2xl font-bold text-foreground-on-light md:text-3xl">
               Ready to Get <span className="text-accent">Started?</span>
             </h2>
             <p className="text-muted-on-light text-base max-w-md mx-auto mb-8">
@@ -174,14 +167,14 @@ const ServicePageLayout = ({
                 href={`https://wa.me/2348160169189?text=${encodeURIComponent(whatsappMessage)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 bg-accent text-accent-foreground text-sm font-semibold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-accent/90 transition-all group"
+                className="group inline-flex min-h-12 items-center gap-2.5 rounded-md bg-accent px-6 py-3 font-mono-ui text-[11px] font-semibold uppercase text-accent-foreground transition-all hover:bg-accent/90"
               >
                 Chat on WhatsApp
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 border border-foreground-on-light/20 text-foreground-on-light text-sm font-semibold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-surface-light-hover transition-all"
+                className="inline-flex min-h-12 items-center gap-2 rounded-md border border-foreground-on-light/20 px-6 py-3 font-mono-ui text-[11px] font-semibold uppercase text-foreground-on-light transition-all hover:bg-surface-light-hover"
               >
                 <ArrowLeft className="w-4 h-4" />
                 Back to Home

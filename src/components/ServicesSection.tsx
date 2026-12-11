@@ -1,6 +1,15 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Utensils, Truck, Leaf, Car, Cpu, Building2, BookOpen, Plane } from "lucide-react";
+import cleaningImage from "@/assets/service-cleaning.jpg";
+import culinaryImage from "@/assets/service-culinary.jpg";
+import mobilityImage from "@/assets/service-mobility.jpg";
+import agroFreshImage from "@/assets/service-agrofresh.jpg";
+import autoHubImage from "@/assets/service-autohub.jpg";
+import techImage from "@/assets/service-tech.jpg";
+import realEstateImage from "@/assets/service-realestate.jpg";
+import publishingImage from "@/assets/service-publishing.jpg";
+import travelImage from "@/assets/service-travel.jpg";
 
 const services = [
   {
@@ -8,54 +17,63 @@ const services = [
     description: "Premium residential and commercial cleaning solutions. From deep sanitisation to routine upkeep, our trained professionals ensure every space is spotless, hygienic, and welcoming — on your schedule.",
     icon: Sparkles,
     href: "/cleaning",
+    image: cleaningImage,
   },
   {
     name: "Culinary Services",
     description: "From daily meal plans to full-scale event catering, our chefs craft delicious, nutritious meals using the freshest local ingredients. Experience restaurant-quality dining in the comfort of your home.",
     icon: Utensils,
     href: "/culinary",
+    image: culinaryImage,
   },
   {
     name: "Mobility Solutions",
     description: "Executive rides, airport transfers, corporate fleet management, and logistics support across Nigeria. Travel in comfort and style with our professional, vetted drivers and well-maintained vehicles.",
     icon: Truck,
     href: "/mobility",
+    image: mobilityImage,
   },
   {
     name: "AgroFresh",
     description: "Farm-to-table freshness delivered to your doorstep. We source premium vegetables, fruits, grains, and spices directly from trusted farms, ensuring quality produce with complete traceability.",
     icon: Leaf,
     href: "/agrofresh",
+    image: agroFreshImage,
   },
   {
     name: "AutoHub",
     description: "Your one-stop automotive partner — offering new and pre-owned vehicles, comprehensive maintenance, professional inspections, and flexible financing options tailored to your needs.",
     icon: Car,
     href: "/autohub",
+    image: autoHubImage,
   },
   {
     name: "Tech Innovations",
     description: "Stay ahead with the latest gadgets, smart home installations, IT infrastructure services, and dedicated tech support. We bring cutting-edge technology solutions to homes and businesses alike.",
     icon: Cpu,
     href: "/tech",
+    image: techImage,
   },
   {
     name: "Real Estate & Construction",
     description: "From land acquisition and architectural design to full-scale construction, renovation, and bespoke interior decoration — we transform your property visions into stunning realities.",
     icon: Building2,
     href: "/realestate",
+    image: realEstateImage,
   },
   {
     name: "Publishing & Printing",
     description: "Complete book publishing, commercial printing, branded stationery, and print media solutions. We bring your ideas to life with precision, quality, and exceptional craftsmanship.",
     icon: BookOpen,
     href: "/publishing",
+    image: publishingImage,
   },
   {
     name: "Travel & Tourism",
     description: "Flight bookings, visa processing, curated holiday packages, and corporate travel management. We make every journey seamless, affordable, and unforgettable for Nigerians everywhere.",
     icon: Plane,
     href: "/travel",
+    image: travelImage,
   },
 ];
 
@@ -88,7 +106,7 @@ const ServicesSection = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, index) => (
             <motion.div
               key={service.name}
@@ -100,18 +118,22 @@ const ServicesSection = () => {
               <Link
                 to={service.href}
                 onClick={() => window.scrollTo(0, 0)}
-                className="block bg-background border border-border p-7 md:p-8 rounded-md group hover:bg-surface hover:border-accent/30 hover:scale-[1.02] transition-all duration-200 h-full"
+                className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-background transition-colors duration-200 hover:border-accent/40 hover:bg-surface"
               >
-                <service.icon className="w-8 h-8 text-accent mb-5" />
-                <h3 className="text-xl font-bold tracking-tight mb-2 group-hover:text-accent transition-colors font-display">
-                  {service.name}
-                </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-5">
-                  {service.description}
-                </p>
-                <span className="inline-flex items-center gap-2 font-mono-ui text-[11px] font-semibold uppercase text-accent group-hover:gap-3 transition-all">
-                  Read more <ArrowRight className="w-3.5 h-3.5" />
-                </span>
+                <div className="relative aspect-[16/9] overflow-hidden border-b border-border">
+                  <img src={service.image} alt={`${service.name} in action`} loading="lazy" width={800} height={450} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/45 to-transparent" />
+                  <span className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-md border border-border/70 bg-background/85 text-accent backdrop-blur-sm">
+                    <service.icon className="h-5 w-5" />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5 md:p-6">
+                  <h3 className="mb-2 font-display text-xl font-bold transition-colors group-hover:text-accent">{service.name}</h3>
+                  <p className="mb-5 flex-1 text-sm leading-relaxed text-muted-foreground">{service.description}</p>
+                  <span className="inline-flex items-center gap-2 font-mono-ui text-[11px] font-semibold uppercase text-accent transition-all group-hover:gap-3">
+                    Read more <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
               </Link>
             </motion.div>
           ))}

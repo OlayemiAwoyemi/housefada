@@ -1,4 +1,4 @@
-import { COMPANY } from "./services";
+import { BANK_ACCOUNTS, COMPANY } from "./services";
 import { ReceiptData, generateReceiptPdf } from "./receiptPdf";
 
 const buildMessage = (data: ReceiptData) => {
@@ -6,6 +6,9 @@ const buildMessage = (data: ReceiptData) => {
   const total = new Intl.NumberFormat("en-NG", {
     minimumFractionDigits: 2,
   }).format(data.total_amount || 0);
+  const paymentDetails = BANK_ACCOUNTS
+    .map(({ bank, number, name }) => `• ${bank} — ${number} — ${name}`)
+    .join("\n");
   return [
     `Hello ${data.client_name},`,
     "",
@@ -13,7 +16,7 @@ const buildMessage = (data: ReceiptData) => {
     `Service: ${data.service_type}`,
     `Total: NGN ${total}`,
     data.type === "INVOICE"
-      ? `\nKindly transfer to:\n• Zenith Bank — 1016142555 — HOUSEFADA RESOURCES\n• Premium Trust Bank — 0040134291 — HOUSEFADA RESOURCES\nPlease quote the invoice number on transfer.`
+      ? `\nKindly transfer to:\n${paymentDetails}\nPlease quote the invoice number on transfer.`
       : `\nThank you for your payment.`,
     "",
     `${COMPANY.name}`,

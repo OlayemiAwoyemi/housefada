@@ -209,7 +209,7 @@ export const TransactionDetail = ({
       <div className="bg-card w-full sm:max-w-2xl sm:rounded-2xl border border-border min-h-screen sm:min-h-0 sm:my-8 shadow-2xl">
         <div className="sticky top-0 bg-gradient-to-r from-card to-card/80 backdrop-blur border-b border-border px-5 py-4 flex items-center justify-between rounded-t-2xl z-10">
           <div className="min-w-0">
-            <h2 className="text-xl font-display font-bold tracking-tight truncate">{tx?.invoice_number ?? "Loading…"}</h2>
+            <h2 className="text-xl font-display font-bold tracking-normal truncate">{tx?.invoice_number ?? "Loading…"}</h2>
             <p className="text-xs text-muted-foreground truncate">{tx?.service_type}</p>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-secondary rounded-lg shrink-0" aria-label="Close">

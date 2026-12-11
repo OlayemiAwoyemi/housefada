@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import logo from "@/assets/HouseFada_Logo.png";
+import { Button } from "@/components/ui/button";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -33,13 +34,15 @@ const Navbar = () => {
 
         <div className="hidden md:flex items-center gap-8">
           {links.map((link) => (
-            <button
+            <Button
               key={link.label}
+              type="button"
+              variant="ghost"
               onClick={() => scrollTo(link.href)}
-              className="font-mono-ui text-[12px] font-medium uppercase text-muted-foreground hover:text-foreground transition-colors"
+              className="h-10 rounded-none px-0 font-mono-ui text-[12px] font-medium uppercase text-muted-foreground hover:bg-transparent hover:text-foreground"
             >
               {link.label}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -61,13 +64,16 @@ const Navbar = () => {
           </a>
         </div>
 
-        <button
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden text-muted-foreground hover:text-foreground transition-colors"
+          className="md:hidden text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        </Button>
       </div>
 
       <AnimatePresence>
@@ -80,13 +86,15 @@ const Navbar = () => {
           >
             <div className="px-6 py-6 space-y-4">
               {links.map((link) => (
-                <button
+                <Button
                   key={link.label}
+                  type="button"
+                  variant="ghost"
                   onClick={() => scrollTo(link.href)}
-                  className="block text-base font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+                  className="block h-10 justify-start rounded-none px-0 font-mono-ui text-[12px] font-medium uppercase text-muted-foreground hover:bg-transparent hover:text-foreground"
                 >
                   {link.label}
-                </button>
+                </Button>
               ))}
               <a
                 href="https://wa.me/2348160169189?text=Hello%20HouseFada%2C%20I%27d%20like%20to%20learn%20more%20about%20your%20services!"
